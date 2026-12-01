@@ -1,0 +1,45 @@
+name: Self-Hosted Renovate Runner
+
+on:
+  schedule:
+    - cron: '17 12 * * 1' # Mondays 04:17–05:17 PT
+  workflow_dispatch:
+    inputs:
+      repositories:
+        description: 'Optional comma-separated owner/repo list (defaults to runner/config.js)'
+        required: false
+        default: ''
+      dry_run:
+        description: 'Dry run mode (none, lookup, full)'
+        required: false
+        default: 'none'
+        type: choice
+        options:
+          - none
+          - lookup
+          - full
+
+concurrency:
+  group: renovate-self-hosted
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  renovate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout renovate-config
+        uses: actions/checkout@v4
+
+      - name: Run self-hosted Renovate
+        uses: docker://ghcr.io/renovatebot/renovate:44.4.0
+        env:
+          RENOVATE_TOKEN: ${{ secrets.RENOVATE_TOKEN }}
+          GITHUB_COM_TOKEN: ${{ secrets.RENOVATE_TOKEN }}
+          RENOVATE_CONFIG_FILE: runner/config.js
+          RENOVATE_REPOSITORIES: ${{ inputs.repositories }}
+          RENOVATE_DRY_RUN: ${{ inputs.dry_run == 'none' && '' || inputs.dry_run }}
+          LOG_LEVEL: info

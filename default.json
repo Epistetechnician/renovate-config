@@ -1,0 +1,59 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Shared sovereign Renovate preset for Epistetechnician public and private repositories",
+  "extends": [
+    "config:recommended",
+    "helpers:pinGitHubActionDigests",
+    "docker:pinDigests",
+    ":semanticCommits",
+    ":preserveSemverRanges"
+  ],
+  "timezone": "America/Los_Angeles",
+  "schedule": ["before 6am on Monday"],
+  "dependencyDashboard": true,
+  "dependencyDashboardTitle": "Dependency Dashboard (Renovate)",
+  "minimumReleaseAge": "7 days",
+  "internalChecksFilter": "strict",
+  "prConcurrentLimit": 4,
+  "prHourlyLimit": 2,
+  "automerge": false,
+  "platformAutomerge": false,
+  "osvVulnerabilityAlerts": true,
+  "vulnerabilityAlerts": {
+    "labels": ["security", "dependencies"],
+    "minimumReleaseAge": null,
+    "schedule": ["at any time"]
+  },
+  "labels": ["dependencies"],
+  "packageRules": [
+    {
+      "description": "Group non-major Cargo updates",
+      "matchManagers": ["cargo"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "rust non-major dependencies"
+    },
+    {
+      "description": "Group non-major Python updates",
+      "matchManagers": ["pep621", "pip_requirements", "poetry", "setup-cfg", "uv"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "python non-major dependencies"
+    },
+    {
+      "description": "Group non-major JS/TS updates",
+      "matchManagers": ["npm"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "node non-major dependencies"
+    },
+    {
+      "description": "Group GitHub Actions updates",
+      "matchManagers": ["github-actions"],
+      "groupName": "github-actions"
+    },
+    {
+      "description": "Never auto-merge major updates; flag for explicit review",
+      "matchUpdateTypes": ["major"],
+      "addLabels": ["major-update"],
+      "automerge": false
+    }
+  ]
+}

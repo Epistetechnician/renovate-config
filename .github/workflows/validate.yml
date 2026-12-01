@@ -1,0 +1,20 @@
+name: Validate Preset
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Renovate preset JSON
+        run: |
+          python3 -m json.tool default.json > /dev/null
+          node --check runner/config.js
+          npx --yes --package renovate@44.4.0 renovate-config-validator default.json
